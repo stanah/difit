@@ -1,3 +1,4 @@
 {
-  "ignoreDependencies": ["tailwindcss"]
+  "ignoreDependencies": ["tailwindcss"],
+  "ignore": ["src/types/annotations.ts"]
 }
