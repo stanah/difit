@@ -14,6 +14,7 @@ import { normalizeDiffViewMode } from '../utils/diffMode.js';
 import { resolveEditorOption } from '../utils/editorOptions.js';
 import { getFileExtension } from '../utils/fileUtils.js';
 
+import { AnnotationLoader } from './annotations.js';
 import { FileWatcherService } from './file-watcher.js';
 import { GitDiffParser } from './git-diff.js';
 
@@ -38,6 +39,7 @@ export async function startServer(
 ): Promise<{ port: number; url: string; isEmpty?: boolean; server?: Server }> {
   const app = express();
   const parser = new GitDiffParser(options.repoPath);
+  const annotationLoader = new AnnotationLoader(options.repoPath);
   const fileWatcher = new FileWatcherService();
 
   let diffDataCache: DiffResponse | null = null;
@@ -280,6 +282,19 @@ export async function startServer(
 
     return payload.comments || [];
   }
+
+  app.get('/api/annotations', (req, res) => {
+    const base = req.query.base as string | undefined;
+    const target = req.query.target as string | undefined;
+
+    if (!base || !target) {
+      res.json({ annotation: null });
+      return;
+    }
+
+    const annotation = annotationLoader.load(base, target);
+    res.json({ annotation });
+  });
 
   app.post('/api/comments', (req, res) => {
     try {
