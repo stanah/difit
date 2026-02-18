@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://difit.dev/schemas/annotations-v1.json",
+  "title": "Difit Annotation File",
+  "description": "Schema for AI-generated annotation files used by difit",
+  "type": "object",
+  "required": ["version", "context", "files"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "Schema version, must be 1"
+    },
+    "context": {
+      "$ref": "#/definitions/AnnotationContext"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Overall summary of the diff review"
+    },
+    "files": {
+      "type": "object",
+      "description": "Map of file paths to their annotations",
+      "additionalProperties": {
+        "$ref": "#/definitions/FileAnnotation"
+      }
+    }
+  },
+  "definitions": {
+    "AnnotationContext": {
+      "type": "object",
+      "description": "Context identifying the diff being annotated",
+      "required": ["base", "target"],
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "type": "string",
+          "description": "Base ref (e.g. commit SHA or branch name)"
+        },
+        "target": {
+          "type": "string",
+          "description": "Target ref (e.g. commit SHA or branch name)"
+        },
+        "repository": {
+          "type": "string",
+          "description": "Repository identifier (e.g. owner/repo)"
+        }
+      }
+    },
+    "FileAnnotation": {
+      "type": "object",
+      "description": "Annotation for a single file in the diff",
+      "required": ["reason"],
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "type": "string",
+          "description": "Reason this file was flagged for review"
+        },
+        "comments": {
+          "type": "array",
+          "description": "Line-level comments on the file",
+          "items": {
+            "$ref": "#/definitions/AnnotationComment"
+          }
+        }
+      }
+    },
+    "AnnotationComment": {
+      "type": "object",
+      "description": "A comment on a specific line or line range",
+      "required": ["line", "side", "body"],
+      "additionalProperties": false,
+      "properties": {
+        "line": {
+          "description": "Line number or [start, end] line range",
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 1
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          ]
+        },
+        "side": {
+          "type": "string",
+          "enum": ["new", "old"],
+          "description": "Which side of the diff the comment applies to"
+        },
+        "body": {
+          "type": "string",
+          "description": "The comment text"
+        }
+      }
+    }
+  }
+}
