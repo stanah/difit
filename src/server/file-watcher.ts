@@ -20,7 +20,7 @@ interface ModeWatchConfig {
 
 const MODE_WATCH_CONFIGS: Record<DiffMode, ModeWatchConfig> = {
   [DiffMode.DEFAULT]: {
-    watchPaths: ['.git'],
+    watchPaths: ['.git', '.difit/annotations'],
     ignore: ['.git/objects/**', '.git/refs/**', 'node_modules/**'],
   },
   [DiffMode.WORKING]: {
@@ -28,7 +28,7 @@ const MODE_WATCH_CONFIGS: Record<DiffMode, ModeWatchConfig> = {
     ignore: ['.git/objects/**', '.git/refs/**', 'node_modules/**'],
   },
   [DiffMode.STAGED]: {
-    watchPaths: ['.git'],
+    watchPaths: ['.git', '.difit/annotations'],
     ignore: ['.git/objects/**', '.git/refs/**'],
   },
   [DiffMode.DOT]: {
