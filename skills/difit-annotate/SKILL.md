@@ -14,11 +14,11 @@ Explain WHAT changed and WHY so a reviewer can understand the diff quickly.
 
 ### Critical rule: explain, never review
 
-| DO (explain) | DON'T (review) |
-|---|---|
-| "Adds JWT middleware that validates the Authorization header" | "Missing error handling for expired tokens" |
+| DO (explain)                                                            | DON'T (review)                                     |
+| ----------------------------------------------------------------------- | -------------------------------------------------- |
+| "Adds JWT middleware that validates the Authorization header"           | "Missing error handling for expired tokens"        |
 | "Extracts validation logic from UserService into a standalone function" | "This function should be memoized for performance" |
-| "Switches from REST polling to WebSocket for real-time updates" | "Consider adding reconnection logic" |
+| "Switches from REST polling to WebSocket for real-time updates"         | "Consider adding reconnection logic"               |
 
 If you write "should", "could", "consider", "potential issue", or "missing" — stop. That is a review comment, not an explanation.
 
@@ -67,6 +67,7 @@ Use the template at [`./template.json`](./template.json) as a reference. Schema:
 **`summary`**: What does this entire diff accomplish? Write as a PR description opening.
 
 **`reason`** (required): Why is this file in the diff? Start with a verb:
+
 - "Adds ..." / "Updates ... to ..." / "Removes ..." / "Renames ... to ..."
 
 **`comments`** (optional): Only for **non-obvious** code. Answer "what is this code doing?" for someone unfamiliar with the codebase. Skip straightforward code entirely.
