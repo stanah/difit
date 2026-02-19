@@ -119,7 +119,12 @@ function App() {
     annotation,
     isVisible: annotationsVisible,
     toggleVisibility: toggleAnnotations,
-  } = useAnnotations(diffData?.baseCommitish, diffData?.targetCommitish);
+  } = useAnnotations(
+    diffData?.baseCommitish,
+    diffData?.targetCommitish,
+    diffData?.requestedBaseCommitish,
+    diffData?.requestedTargetCommitish,
+  );
 
   const normalizedComments = useMemo<Comment[]>(
     () =>

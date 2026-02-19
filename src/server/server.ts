@@ -286,13 +286,22 @@ export async function startServer(
   app.get('/api/annotations', (req, res) => {
     const base = req.query.base as string | undefined;
     const target = req.query.target as string | undefined;
+    const requestedBase = req.query.requestedBase as string | undefined;
+    const requestedTarget = req.query.requestedTarget as string | undefined;
 
     if (!base || !target) {
       res.json({ annotation: null });
       return;
     }
 
-    const annotation = annotationLoader.load(base, target);
+    // Try requested refs (branch names) first, then fall back to resolved refs (hashes)
+    let annotation = null;
+    if (requestedBase && requestedTarget) {
+      annotation = annotationLoader.load(requestedBase, requestedTarget);
+    }
+    if (!annotation) {
+      annotation = annotationLoader.load(base, target);
+    }
     res.json({ annotation });
   });
 

@@ -45,6 +45,26 @@ describe('useAnnotations', () => {
     );
   });
 
+  it('includes requestedBase and requestedTarget in fetch params', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ annotation: mockAnnotation }),
+    });
+
+    const { result } = renderHook(() => useAnnotations('abc123', 'def456', 'main', 'feat/auth'));
+
+    await waitFor(() => {
+      expect(result.current.annotation).toEqual(mockAnnotation);
+    });
+
+    const fetchUrl = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0]![0] as string;
+    const params = new URLSearchParams(fetchUrl.split('?')[1]);
+    expect(params.get('base')).toBe('abc123');
+    expect(params.get('target')).toBe('def456');
+    expect(params.get('requestedBase')).toBe('main');
+    expect(params.get('requestedTarget')).toBe('feat/auth');
+  });
+
   it('returns null on fetch error', async () => {
     global.fetch = vi.fn().mockResolvedValue({ ok: false });
 

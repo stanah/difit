@@ -11,6 +11,8 @@ export interface UseAnnotationsReturn {
 export function useAnnotations(
   base: string | undefined,
   target: string | undefined,
+  requestedBase?: string,
+  requestedTarget?: string,
 ): UseAnnotationsReturn {
   const [annotation, setAnnotation] = useState<AnnotationFile | null>(null);
   const [isVisible, setIsVisible] = useState(true);
@@ -23,6 +25,8 @@ export function useAnnotations(
     }
 
     const params = new URLSearchParams({ base, target });
+    if (requestedBase) params.set('requestedBase', requestedBase);
+    if (requestedTarget) params.set('requestedTarget', requestedTarget);
 
     fetch(`/api/annotations?${params}`)
       .then((res) => {
@@ -36,7 +40,7 @@ export function useAnnotations(
         console.warn('[difit] Failed to load annotations:', err);
         setAnnotation(null);
       });
-  }, [base, target]);
+  }, [base, target, requestedBase, requestedTarget]);
 
   const toggleVisibility = useCallback(() => {
     setIsVisible((prev) => !prev);
