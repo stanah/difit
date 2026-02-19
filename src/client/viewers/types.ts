@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 
+import type { AnnotationComment } from '../../types/annotations';
 import type { Comment, DiffFile, DiffSide, DiffViewMode, LineNumber } from '../../types/diff';
 import type { AppearanceSettings } from '../components/SettingsModal';
 import type { CursorPosition } from '../hooks/keyboardNavigation';
@@ -7,6 +8,7 @@ import type { MergedChunk } from '../hooks/useExpandedLines';
 
 export type DiffViewerBodyProps = {
   file: DiffFile;
+  annotationComments?: AnnotationComment[];
   comments: Comment[];
   diffMode: DiffViewMode;
   syntaxTheme?: AppearanceSettings['syntaxTheme'];

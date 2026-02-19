@@ -1,4 +1,12 @@
-import { Columns, AlignLeft, Settings, PanelLeftClose, PanelLeft, Keyboard } from 'lucide-react';
+import {
+  Bot,
+  Columns,
+  AlignLeft,
+  Settings,
+  PanelLeftClose,
+  PanelLeft,
+  Keyboard,
+} from 'lucide-react';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 
 import {
@@ -11,6 +19,7 @@ import {
 } from '../types/diff';
 import { DEFAULT_DIFF_VIEW_MODE, normalizeDiffViewMode } from '../utils/diffMode';
 
+import { AnnotationSummary } from './components/AnnotationSummary';
 import { Checkbox } from './components/Checkbox';
 import { CommentsDropdown } from './components/CommentsDropdown';
 import { CommentsListModal } from './components/CommentsListModal';
@@ -25,6 +34,7 @@ import { RevisionDetailModal } from './components/RevisionDetailModal';
 import { SettingsModal } from './components/SettingsModal';
 import { SparkleAnimation } from './components/SparkleAnimation';
 import { WordHighlightProvider } from './contexts/WordHighlightContext';
+import { useAnnotations } from './hooks/useAnnotations';
 import { useAppearanceSettings } from './hooks/useAppearanceSettings';
 import { useDiffComments } from './hooks/useDiffComments';
 import { useExpandedLines, type MergedChunk } from './hooks/useExpandedLines';
@@ -104,6 +114,12 @@ function App() {
     undefined, // branchToHash map - could be populated from server data
     diffData?.repositoryId, // Repository identifier for storage isolation
   );
+
+  const {
+    annotation,
+    isVisible: annotationsVisible,
+    toggleVisibility: toggleAnnotations,
+  } = useAnnotations(diffData?.baseCommitish, diffData?.targetCommitish);
 
   const normalizedComments = useMemo<Comment[]>(
     () =>
@@ -821,6 +837,21 @@ function App() {
                 changeType={watchState.lastChangeType}
                 compact={isMobile}
               />
+              {annotation && (
+                <button
+                  onClick={toggleAnnotations}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+                    annotationsVisible ?
+                      'bg-blue-600/20 text-blue-300 border border-blue-500/30'
+                    : 'bg-github-bg-secondary text-github-text-muted border border-github-border'
+                  }`}
+                  title={annotationsVisible ? 'Hide AI annotations' : 'Show AI annotations'}
+                  aria-label={annotationsVisible ? 'Hide AI annotations' : 'Show AI annotations'}
+                >
+                  <Bot size={14} />
+                  AI
+                </button>
+              )}
             </div>
             <div
               className={`flex flex-wrap items-center text-sm text-github-text-secondary ${
@@ -1006,6 +1037,9 @@ function App() {
             ref={diffScrollContainerRef}
             className={`flex-1 overflow-y-auto ${showMobileCommentsBar ? 'pb-16' : ''}`}
           >
+            {annotationsVisible && annotation?.summary && (
+              <AnnotationSummary summary={annotation.summary} />
+            )}
             {diffData.files.map((file, fileIndex) => {
               const fileComments = commentsByFile.get(file.path) ?? EMPTY_COMMENTS;
               const mergedChunks = mergedChunksByFile.get(file.path) ?? EMPTY_MERGED_CHUNKS;
@@ -1013,6 +1047,9 @@ function App() {
                 <div key={file.path} id={getFileElementId(file.path)} className="mb-6">
                   <DiffViewer
                     file={file}
+                    fileAnnotation={
+                      annotationsVisible ? (annotation?.files[file.path] ?? null) : null
+                    }
                     comments={fileComments}
                     diffMode={diffMode}
                     reviewedFiles={viewedFiles}

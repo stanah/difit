@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 
+import type { AnnotationComment } from '../../types/annotations';
 import {
   type DiffChunk as DiffChunkType,
   type DiffLine,
@@ -15,6 +16,7 @@ import {
   type WordLevelDiffResult,
 } from '../utils/wordLevelDiff';
 
+import { AnnotationInlineComment } from './AnnotationInlineComment';
 import { CommentButton } from './CommentButton';
 import { CommentForm } from './CommentForm';
 import { EnhancedPrismSyntaxHighlighter } from './EnhancedPrismSyntaxHighlighter';
@@ -27,6 +29,7 @@ interface SideBySideDiffChunkProps {
   chunk: DiffChunkType;
   chunkIndex: number;
   comments: Comment[];
+  annotationComments?: AnnotationComment[];
   onAddComment: (
     line: LineNumber,
     body: string,
@@ -87,6 +90,7 @@ export function SideBySideDiffChunk({
   chunk,
   chunkIndex,
   comments,
+  annotationComments,
   onAddComment,
   onGeneratePrompt,
   onRemoveComment,
@@ -690,6 +694,21 @@ export function SideBySideDiffChunk({
                     </td>
                   </tr>
                 )}
+
+                {annotationComments
+                  ?.filter((c) => {
+                    const lineNum = Array.isArray(c.line) ? c.line[1] : c.line;
+                    if (c.side === 'new' && sideLine.newLineNumber === lineNum) return true;
+                    if (c.side === 'old' && sideLine.oldLineNumber === lineNum) return true;
+                    return false;
+                  })
+                  .map((c, i) => (
+                    <AnnotationInlineComment
+                      key={`annotation-${index}-${i}`}
+                      body={c.body}
+                      colSpan={4}
+                    />
+                  ))}
 
                 {/* Comment form row */}
                 {commentingLine &&

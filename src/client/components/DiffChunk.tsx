@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, memo } from 'react';
 
+import type { AnnotationComment } from '../../types/annotations';
 import {
   type DiffChunk as DiffChunkType,
   type DiffLine,
@@ -16,6 +17,7 @@ import {
   type DiffSegment,
 } from '../utils/wordLevelDiff';
 
+import { AnnotationInlineComment } from './AnnotationInlineComment';
 import { CommentForm } from './CommentForm';
 import { DiffLineRow } from './DiffLineRow';
 import { InlineComment } from './InlineComment';
@@ -26,6 +28,7 @@ interface DiffChunkProps {
   chunk: DiffChunkType;
   chunkIndex: number;
   comments: Comment[];
+  annotationComments?: AnnotationComment[];
   onAddComment: (
     line: LineNumber,
     body: string,
@@ -55,6 +58,7 @@ export const DiffChunk = memo(function DiffChunk({
   chunk,
   chunkIndex,
   comments,
+  annotationComments,
   onAddComment,
   onGeneratePrompt,
   onRemoveComment,
@@ -303,6 +307,7 @@ export const DiffChunk = memo(function DiffChunk({
         chunk={chunk}
         chunkIndex={chunkIndex}
         comments={comments}
+        annotationComments={annotationComments}
         onAddComment={onAddComment}
         onGeneratePrompt={onGeneratePrompt}
         onRemoveComment={onRemoveComment}
@@ -453,6 +458,17 @@ export const DiffChunk = memo(function DiffChunk({
                     </tr>
                   );
                 })}
+
+                {annotationComments
+                  ?.filter((c) => {
+                    const lineNum = Array.isArray(c.line) ? c.line[1] : c.line;
+                    if (c.side === 'new' && line.newLineNumber === lineNum) return true;
+                    if (c.side === 'old' && line.oldLineNumber === lineNum) return true;
+                    return false;
+                  })
+                  .map((c, i) => (
+                    <AnnotationInlineComment key={`annotation-${index}-${i}`} body={c.body} />
+                  ))}
 
                 {commentingLine &&
                   commentingLine.side === currentLineSide &&

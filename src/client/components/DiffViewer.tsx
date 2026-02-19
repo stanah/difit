@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 
+import type { FileAnnotation } from '../../types/annotations';
 import {
   type DiffFile,
   type DiffViewMode,
@@ -12,11 +13,13 @@ import { type MergedChunk } from '../hooks/useExpandedLines';
 import { getViewerForFile } from '../viewers/registry';
 import type { DiffViewerBodyProps } from '../viewers/types';
 
+import { AnnotationBanner } from './AnnotationBanner';
 import { DiffViewerHeader } from './DiffViewerHeader';
 import type { AppearanceSettings } from './SettingsModal';
 
 interface DiffViewerProps {
   file: DiffFile;
+  fileAnnotation?: FileAnnotation | null;
   comments: Comment[];
   diffMode: DiffViewMode;
   reviewedFiles: Set<string>;
@@ -165,6 +168,7 @@ const getLastChunkIndex = (mergedChunks: MergedChunk[]): number | null => {
 
 export const DiffViewer = memo(function DiffViewer({
   file,
+  fileAnnotation,
   comments,
   diffMode,
   reviewedFiles,
@@ -305,6 +309,7 @@ export const DiffViewer = memo(function DiffViewer({
   const ViewerComponent = viewer.Component;
   const viewerProps: DiffViewerBodyProps = {
     file,
+    annotationComments: fileAnnotation?.comments,
     comments,
     diffMode,
     syntaxTheme,
@@ -340,6 +345,10 @@ export const DiffViewer = memo(function DiffViewer({
         onToggleAllCollapsed={onToggleAllCollapsed}
         onToggleReviewed={onToggleReviewed}
       />
+
+      {!isCollapsed && fileAnnotation?.reason && (
+        <AnnotationBanner reason={fileAnnotation.reason} />
+      )}
 
       {!isCollapsed && (
         <div className="overflow-y-auto">

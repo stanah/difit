@@ -7,6 +7,7 @@ import type { DiffViewerBodyProps } from './types';
 
 export function TextDiffViewer({
   file,
+  annotationComments,
   comments,
   diffMode,
   syntaxTheme,
@@ -99,6 +100,7 @@ export function TextDiffViewer({
                 chunk={mergedChunk}
                 chunkIndex={mergedIndex}
                 comments={comments}
+                annotationComments={annotationComments}
                 onAddComment={onAddComment}
                 onGeneratePrompt={onGeneratePrompt}
                 onRemoveComment={onRemoveComment}
