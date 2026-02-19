@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "context": {
+    "base": "main",
+    "target": "feat/auth"
+  },
+  "summary": "Adds JWT-based authentication middleware and protects API endpoints with token validation.",
+  "files": {
+    "src/middleware/auth.ts": {
+      "reason": "Adds authentication middleware that extracts and validates JWT tokens from the Authorization header",
+      "comments": [
+        {
+          "line": 15,
+          "side": "new",
+          "body": "Decodes the JWT payload and attaches the user object to the request for downstream handlers"
+        },
+        {
+          "line": [28, 35],
+          "side": "new",
+          "body": "Token expiration check uses a 5-minute grace period to handle clock skew between servers"
+        }
+      ]
+    },
+    "src/routes/api.ts": {
+      "reason": "Applies the auth middleware to all /api/* routes except /api/health",
+      "comments": []
+    },
+    "src/types/express.d.ts": {
+      "reason": "Extends the Express Request type to include the authenticated user property"
+    }
+  }
+}
